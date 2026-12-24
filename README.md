@@ -1,28 +1,59 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# GirişimKolay
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+Türkiye'de iş kurmak isteyenler için yapay zekâ destekli danışmanlık uygulaması. Kullanıcı şirket kuruluşu, vergi, SGK, KOSGEB destekleri ve e-ticaret hakkında soru sorar, görüşmesinden kişisel bir yol haritası raporu alır.
 
-* [/sharedLogic](./sharedLogic/src) is for the code that will be shared between app targets in the project.
-  The most important subfolder is [commonMain](./sharedLogic/src/commonMain/kotlin). If preferred, you
-  can add code to the platform-specific folders here too.
+Kotlin Multiplatform ile geliştirilen prototipte iş mantığı ortaktır. Android arayüzü Jetpack Compose, iOS arayüzü SwiftUI kullanır.
 
-### Running the apps
+## Özellikler
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+- **Yapay zekâ danışmanı:** Gemini ile normal, yol haritası ve derin araştırma sohbet modları. Oturumlar Firestore'da saklanır.
+- **Yol haritası raporu:** Sohbetten PDF oluşturulur ve Firebase Storage'a kaydedilir.
+- **Girişimci profili:** İş fikri, sektör ve finansman ihtiyacı gibi bilgiler sohbetten çıkarılır.
+- **Hesap:** Firebase Authentication ile kayıt ve giriş.
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
-- Firebase emulator stack: `make dev`
-- Firebase-native yayına alma rehberi: [docs/firebase-native-release-guide.md](./docs/firebase-native-release-guide.md)
+## Projenin durumu
 
-### Running tests
+| Bölüm | Durum |
+|---|---|
+| Android: hesap, profil, sohbet, yol haritası | Firebase'e bağlı |
+| Haber akışı, takvim, analiz, topluluk | Örnek veriyle çalışır |
+| iOS | Ekranlar hazır, ortak modülün Xcode bağlantısı tamamlanmadı |
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+## Proje yapısı
 
-- Android tests: `./gradlew :sharedLogic:testAndroidHostTest`
-- iOS tests: `./gradlew :sharedLogic:iosSimulatorArm64Test`
+| Klasör | İçerik |
+|---|---|
+| `androidApp` | Compose ekranları, ViewModel'ler ve Firebase veri kaynakları |
+| `iosApp` | SwiftUI ekranları |
+| `sharedLogic` | Ortak modeller, repository arayüzleri, use case'ler ve örnek veri |
+| `functions` | Gemini çağrılarını ve PDF üretimini yapan Cloud Functions (TypeScript) |
+| `docs` | Yayına alma rehberi |
 
----
+**Teknolojiler:** Kotlin Multiplatform, Jetpack Compose, SwiftUI, Koin, Coroutines, Firebase (Auth, Firestore, Functions, Storage), TypeScript, Gemini API
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+## Kurulum
+
+Gereksinimler: Android Studio, Android SDK 36, Node.js 20 ve Firebase CLI. iOS için Xcode gerekir.
+
+```bash
+make functions-install
+make functions-build
+make dev    # Firebase emülatörleri
+```
+
+Android uygulamasını emülatörlere bağlayarak derle:
+
+```bash
+./gradlew :androidApp:assembleDebug -PuseFirebaseEmulators=true
+```
+
+Gemini anahtarı istemcide tutulmaz, `GEMINI_API_KEY` adıyla Cloud Functions gizli değişkeni olarak tanımlanır.
+
+Ayrıntılar: [Yayına alma rehberi](docs/firebase-native-release-guide.md) · [iOS entegrasyon notları](iosApp/iOS_INTEGRATION_NOTES.md)
+
+## Testler
+
+```bash
+./gradlew :sharedLogic:testAndroidHostTest
+./gradlew :sharedLogic:iosSimulatorArm64Test
+```
